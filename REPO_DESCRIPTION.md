@@ -20,8 +20,9 @@ gh repo edit rodtskjeg/rodtskjeg \
   --add-topic flutter --add-topic dart
 ```
 
-Then open a PR from `feat/retro-terminal-profile` into `main` and merge it. Check https://github.com/rodtskjeg afterwards.
+Then open a PR from the feature branch into `main` and merge it. Check https://github.com/rodtskjeg afterwards.
 
 Notes:
 - `header.svg` is referenced by a relative path. It renders on the profile page because the profile README lives in the same repo.
 - The typing animation and stats cards are third-party services (readme-typing-svg, github-readme-stats). They can load slowly or fail.
+- Section bars, divider, badges, quest cards and the closing line are local pixel-art SVGs in `assets/`, drawn from a 5x7 bitmap font, so they always render. Only the typing animation and stats cards are external.
