@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" font-family="Courier New, monospace" shape-rendering="crispEdges">
+  <title>Nikita Hazukin - retro terminal profile</title>
+  <defs>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000" opacity="0.28"/>
+    </pattern>
+    <radialGradient id="vig" cx="50%" cy="50%" r="75%">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.75"/>
+    </radialGradient>
+    <style>
+      .blink { animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 0%,49% { opacity: 1 } 50%,100% { opacity: 0 } }
+      .flick { animation: flick 5s linear infinite; }
+      @keyframes flick { 0%,92%,100% { opacity: 1 } 93% { opacity: .93 } 95% { opacity: 1 } 97% { opacity: .95 } }
+    </style>
+  </defs>
+
+  <rect width="900" height="320" fill="#020a04"/>
+
+  <g class="flick" filter="url(#glow)">
+    <!-- tab bar -->
+    <g font-size="15" font-weight="bold">
+      <text x="40" y="38" fill="#1aff6e">STAT</text>
+      <text x="130" y="38" fill="#1aff6e">INV</text>
+      <rect x="206" y="18" width="76" height="26" fill="#1aff6e"/>
+      <text x="220" y="38" fill="#020a04">DATA</text>
+      <text x="310" y="38" fill="#1aff6e">MAP</text>
+      <text x="376" y="38" fill="#1aff6e">RADIO</text>
+    </g>
+    <rect x="24" y="44" width="852" height="2" fill="#1aff6e"/>
+
+    <!-- monitor sprite, 16x14 grid of 8px cells -->
+    <g fill="#1aff6e">
+    <rect x="44" y="74" width="128" height="8"/>
+    <rect x="44" y="82" width="8" height="8"/>
+    <rect x="164" y="82" width="8" height="8"/>
+    <rect x="44" y="90" width="8" height="8"/>
+    <rect x="164" y="90" width="8" height="8"/>
+    <rect x="44" y="98" width="8" height="8"/>
+    <rect x="76" y="98" width="24" height="8"/>
+    <rect x="116" y="98" width="24" height="8"/>
+    <rect x="164" y="98" width="8" height="8"/>
+    <rect x="44" y="106" width="8" height="8"/>
+    <rect x="76" y="106" width="24" height="8"/>
+    <rect x="116" y="106" width="24" height="8"/>
+    <rect x="164" y="106" width="8" height="8"/>
+    <rect x="44" y="114" width="8" height="8"/>
+    <rect x="164" y="114" width="8" height="8"/>
+    <rect x="44" y="122" width="8" height="8"/>
+    <rect x="164" y="122" width="8" height="8"/>
+    <rect x="44" y="130" width="8" height="8"/>
+    <rect x="68" y="130" width="8" height="8"/>
+    <rect x="140" y="130" width="8" height="8"/>
+    <rect x="164" y="130" width="8" height="8"/>
+    <rect x="44" y="138" width="8" height="8"/>
+    <rect x="76" y="138" width="8" height="8"/>
+    <rect x="132" y="138" width="8" height="8"/>
+    <rect x="164" y="138" width="8" height="8"/>
+    <rect x="44" y="146" width="8" height="8"/>
+    <rect x="84" y="146" width="48" height="8"/>
+    <rect x="164" y="146" width="8" height="8"/>
+    <rect x="44" y="154" width="8" height="8"/>
+    <rect x="164" y="154" width="8" height="8"/>
+    <rect x="44" y="162" width="128" height="8"/>
+    <rect x="84" y="170" width="48" height="8"/>
+    <rect x="68" y="178" width="80" height="8"/>
+    </g>
+
+    <!-- text -->
+    <text x="210" y="86" font-size="16" fill="#0e8f3d">&gt; LOADING USER PROFILE ... OK</text>
+    <text x="210" y="138" font-size="48" font-weight="bold" fill="#1aff6e">NIKITA HAZUKIN</text>
+    <text x="212" y="172" font-size="22" fill="#1aff6e">FLUTTER // DART // FIREBASE</text>
+    <text x="212" y="202" font-size="15" fill="#0e8f3d">LOCATION: HANNOVER | EVENTINGS.DE</text>
+    <text x="212" y="238" font-size="18" fill="#1aff6e">&gt; READY FOR NEW QUESTS<tspan class="blink">_</tspan></text>
+
+    <!-- divider -->
+    <line x1="24" y1="262" x2="876" y2="262" stroke="#0e8f3d" stroke-width="2" stroke-dasharray="8 6"/>
+
+    <!-- status bars -->
+    <g font-size="13">
+      <text x="40" y="291" fill="#1aff6e">CODE</text>
+      <rect x="92" y="280" width="150" height="12" fill="none" stroke="#1aff6e" stroke-width="2"/>
+      <rect x="95" y="283" width="125" height="6" fill="#1aff6e"/>
+      <text x="252" y="291" fill="#1aff6e">87%</text>
+
+      <text x="320" y="291" fill="#1aff6e">COFFEE</text>
+      <rect x="392" y="280" width="150" height="12" fill="none" stroke="#1aff6e" stroke-width="2"/>
+      <rect x="395" y="283" width="92" height="6" fill="#1aff6e"/>
+      <text x="552" y="291" fill="#1aff6e">64%</text>
+
+      <text x="876" y="291" text-anchor="end" fill="#0e8f3d">BUGS: 3  XP: 4 REPOS</text>
+    </g>
+  </g>
+
+  <!-- CRT overlays -->
+  <rect width="900" height="320" fill="url(#scan)"/>
+  <rect width="900" height="320" fill="url(#vig)"/>
+  <rect x="3" y="3" width="894" height="314" rx="6" ry="6" fill="none" stroke="#1aff6e" stroke-width="3"/>
+</svg>
