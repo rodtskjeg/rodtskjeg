@@ -19,6 +19,7 @@ PALETTE = {
     "muted": "#5b7062",
     "accent": "#1f7a3a",
     "rule": "#a9c9b1",
+    "heading": "#3fa863",  # readable on GitHub light and dark
     # light -> dark, used for the green-tinted avatar
     "avatar": ["#0f2a18", "#1f4d2c", "#2f7a45", "#5fae74", "#a6d8b0", "#e3f4e6"],
 }
@@ -251,7 +252,7 @@ def stats():
 def section(title):
     p = PALETTE
     w, h = 900, 52
-    t, tw = pixel_text(f"> {title}", 4, 12, 4, p["accent"])
+    t, tw = pixel_text(f"> {title}", 4, 12, 4, p["heading"])
     line_x = 4 + tw + 24
     body = [
         t,
@@ -261,7 +262,7 @@ def section(title):
     return svg(w, h, title, "\n".join(body))
 
 
-def project(name, desc, lang, tint):
+def project(name, desc, lang, tint, action="> OPEN"):
     p = PALETTE
     w, h = 440, 168
     lines = wrap(desc, 34)[:3]
@@ -284,33 +285,75 @@ def project(name, desc, lang, tint):
         f'<text x="{lx:.0f}" y="151" font-family="{MONO}" font-size="14" '
         f'fill="{p["muted"]}">{escape(lang)}</text>',
     ]
-    open_svg, _ = pixel_text("> OPEN", 140, 141, 2, p["accent"])
+    open_svg, _ = pixel_text(action, 140, 141, 2, p["accent"])
     body.append(open_svg)
     return svg(w, h, f"{name}: {desc}", "\n".join(body))
 
 
-def badge(label, tint):
+def stack_card():
+    """One full-width card holding all stack chips."""
     p = PALETTE
-    _, light, dark = TINTS[tint]
-    tw = text_width(label, 3)
-    w, h = tw + 64, 46
-    t, _ = pixel_text(label, 46, 13, 3, p["ink"])
-    body = [
-        card(w, h, r=10),
-        f'<g shape-rendering="crispEdges"><rect x="16" y="15" width="8" height="8" fill="{dark}"/>'
-        f'<rect x="24" y="15" width="8" height="8" fill="{light}"/>'
-        f'<rect x="16" y="23" width="8" height="8" fill="{light}"/>'
-        f'<rect x="24" y="23" width="8" height="8" fill="{dark}"/></g>',
-        t,
-    ]
-    return svg(w, h, label, "\n".join(body))
+    w, h = 900, 92
+    widths = [text_width(label, 3) + 64 for label, _ in STACK]
+    gap = 14
+    x = (w - (sum(widths) + gap * (len(widths) - 1))) / 2
+    body = [card(w, h)]
+    for (label, tint), cw in zip(STACK, widths):
+        _, light, dark = TINTS[tint]
+        x0 = round(x)
+        body += [
+            f'<rect x="{x0}" y="22" width="{cw}" height="48" rx="10" fill="#ffffff" '
+            f'stroke="{p["border"]}" stroke-width="1.5"/>',
+            f'<g shape-rendering="crispEdges"><rect x="{x0 + 16}" y="38" width="8" height="8" fill="{dark}"/>'
+            f'<rect x="{x0 + 24}" y="38" width="8" height="8" fill="{light}"/>'
+            f'<rect x="{x0 + 16}" y="46" width="8" height="8" fill="{light}"/>'
+            f'<rect x="{x0 + 24}" y="46" width="8" height="8" fill="{dark}"/></g>',
+            pixel_text(label, x0 + 46, 36, 3, p["ink"])[0],
+        ]
+        x += cw + gap
+    return svg(w, h, "Stack: " + ", ".join(l.title() for l, _ in STACK), "\n".join(body))
+
+
+def languages_card():
+    """Pixel bar of primary languages across public repos."""
+    p = PALETTE
+    w, h = 900, 150
+    total = sum(n for _, n, _ in LANGUAGES)
+    cells, cell, gap = 52, 15, 1
+    bar_x = (w - cells * (cell + gap)) // 2
+    body = [card(w, h), pixel_text("TOP LANGUAGES", 40, 24, 3, p["accent"])[0]]
+    note = f"by public repos ({total})"
+    body.append(f'<text x="{w - 40}" y="40" text-anchor="end" font-family="{MONO}" '
+                f'font-size="13" fill="{p["muted"]}">{escape(note)}</text>')
+    # segmented bar
+    colours = []
+    for _, n, colour in LANGUAGES:
+        colours += [colour] * round(cells * n / total)
+    colours = (colours + [LANGUAGES[-1][2]] * cells)[:cells]
+    rects = "".join(
+        f'<rect x="{bar_x + i * (cell + gap)}" y="62" width="{cell}" height="22" fill="{c}"/>'
+        for i, c in enumerate(colours))
+    body.append(f'<g shape-rendering="crispEdges">{rects}</g>')
+    # legend
+    x = bar_x
+    for name, n, colour in LANGUAGES:
+        pct = round(100 * n / total)
+        label = f"{name} {pct}%"
+        body += [
+            f'<rect x="{x}" y="108" width="12" height="12" fill="{colour}" shape-rendering="crispEdges"/>',
+            f'<text x="{x + 20}" y="119" font-family="{MONO}" font-size="15" '
+            f'fill="{p["ink"]}">{escape(label)}</text>',
+        ]
+        x += 20 + len(label) * 9 + 40
+    langs = ", ".join(f"{n} {round(100 * c / total)}%" for n, c, _ in LANGUAGES)
+    return svg(w, h, f"Top languages: {langs}", "\n".join(body))
 
 
 def end():
     p = PALETTE
     w, h = 900, 60
-    t, tw = pixel_text("> END OF TRANSMISSION", 4, 18, 3, p["muted"])
-    cursor = f'<rect class="blink" x="{4 + tw + 8}" y="{18 + 6 * 3}" width="15" height="3" fill="{p["accent"]}"/>'
+    t, tw = pixel_text("> END OF TRANSMISSION", 4, 18, 3, p["heading"])
+    cursor = f'<rect class="blink" x="{4 + tw + 8}" y="{18 + 6 * 3}" width="15" height="3" fill="{p["heading"]}"/>'
     rule = (f'<line x1="4" y1="4" x2="{w - 4}" y2="4" stroke="{p["rule"]}" '
             'stroke-width="2" stroke-dasharray="6 6"/>')
     return svg(w, h, "End of transmission", "\n".join([rule, t, cursor]))
@@ -324,10 +367,17 @@ PROJECTS = [
     ("to-do-app-flutter", "A simple to-do app built with Flutter.", "C++", "forest"),
 ]
 
-BADGES = [("dart", "DART", "emerald"), ("flutter", "FLUTTER", "mint"),
-          ("firebase", "FIREBASE", "sage"), ("git", "GIT", "forest"), ("github", "GITHUB", "mint")]
+CONTACTS = [
+    ("eventings.de", "Website of Eventings, the company I work for in Hannover.", "WEB", "emerald"),
+    ("@rodtskjeg", "All my repositories, experiments and work in progress.", "GitHub", "mint"),
+]
 
-SECTIONS = {"sec-inv": "STACK", "sec-data": "PROJECTS", "sec-map": "GITHUB STATS", "sec-radio": "CONTACT"}
+STACK = [("DART", "emerald"), ("FLUTTER", "mint"), ("FIREBASE", "sage"), ("GIT", "forest"), ("GITHUB", "mint")]
+
+# Primary language of each public repo (gh repo list --visibility public). Update by hand.
+LANGUAGES = [("Dart", 3, "#2f9e55"), ("Python", 1, "#9bc98a"), ("C++", 1, "#1b4a2d")]
+
+SECTIONS = {"sec-inv": "STACK", "sec-data": "PROJECTS", "sec-map": "LANGUAGES", "sec-radio": "CONTACT"}
 
 
 def main():
@@ -337,10 +387,12 @@ def main():
         (ASSETS / f"{fname}.svg").write_text(section(title))
     for name, desc, lang, tint in PROJECTS:
         (ASSETS / f"quest-{name}.svg").write_text(project(name, desc, lang, tint))
-    for fname, label, tint in BADGES:
-        (ASSETS / f"badge-{fname}.svg").write_text(badge(label, tint))
+    for fname, (title, desc, tag, tint) in zip(("contact-web", "contact-github"), CONTACTS):
+        (ASSETS / f"{fname}.svg").write_text(project(title, desc, tag, tint, action="> VISIT"))
+    (ASSETS / "stack.svg").write_text(stack_card())
+    (ASSETS / "languages.svg").write_text(languages_card())
     (ASSETS / "end.svg").write_text(end())
-    print("built", len(SECTIONS) + len(PROJECTS) + len(BADGES) + 3, "SVGs")
+    print("built", len(SECTIONS) + len(PROJECTS) + len(CONTACTS) + 5, "SVGs")
 
 
 if __name__ == "__main__":
