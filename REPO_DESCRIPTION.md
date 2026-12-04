@@ -24,5 +24,5 @@ Then open a PR from the feature branch into `main` and merge it. Check https://g
 
 Notes:
 - `header.svg` is referenced by a relative path. It renders on the profile page because the profile README lives in the same repo.
-- The stats cards are a third-party service (github-readme-stats). They can load slowly or fail.
-- Every other image is a local SVG in `assets/` built by `scripts/build_svgs.py` (5x7 bitmap font, identicons, green-tinted pixel avatar from `assets/avatar-32.bmp`). Change `PALETTE` / `TINTS` there and run `python3 scripts/build_svgs.py` to re-tint the whole profile.
+- No third-party images: everything is a local SVG, so the profile always renders the same.
+- Every other image is a local SVG in `assets/` built by `scripts/build_svgs.py` (5x7 bitmap font, identicons, stack/languages/contact cards, green-tinted pixel avatar from `assets/avatar-32.bmp`). Change `PALETTE` / `TINTS` there and run `python3 scripts/build_svgs.py` to re-tint the whole profile. The language counts in `LANGUAGES` are set by hand from the public repos.
