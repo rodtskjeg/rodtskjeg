@@ -21,6 +21,8 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1" # no .pyc files in the repo
     steps:
       - uses: actions/checkout@v4
 
