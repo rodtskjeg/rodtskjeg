@@ -1,0 +1,15 @@
+{
+  "name": "Nikita Hazukin",
+  "headline": "Flutter & Dart developer. Building with Firebase + BLoC.",
+  "meta": ["Hannover", "Eventings", "Flutter", "Dart", "Firebase"],
+  "tiles": [["BLOC", "STATE MGMT"], ["HAN", "BASE"]],
+  "stack": [["DART", "emerald"], ["FLUTTER", "mint"], ["FIREBASE", "sage"], ["GIT", "forest"], ["GITHUB", "mint"]],
+  "contacts": [
+    {"title": "eventings.de", "desc": "Website of Eventings, the company I work for in Hannover.", "tag": "WEB", "tint": "emerald"},
+    {"title": "@rodtskjeg", "desc": "All my repositories, experiments and work in progress.", "tag": "GitHub", "tint": "mint"}
+  ],
+  "descriptions": {
+    "my_crypto_app": "Lightweight Flutter app that shows real-time crypto prices from public APIs.",
+    "to-do-app-flutter": "A simple to-do app built with Flutter."
+  }
+}

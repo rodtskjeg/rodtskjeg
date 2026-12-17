@@ -1,0 +1,41 @@
+{
+  "owner": "rodtskjeg",
+  "repos": [
+    {
+      "name": "my_crypto_app",
+      "description": "🪙 Simple Crypto Tracker A lightweight Flutter app that displays real-time cryptocurrency prices using public APIs.  🚀 Features View live prices for popular cryptocurrencies (e.g. Bitcoin, Ethereum)  Simple and clean UI  Powered by public crypto price APIs (like CoinGecko or CoinMarketCap)  Built with Flutter – works on Android & iOS",
+      "language": "Dart",
+      "pushedAt": "2025-08-16T15:39:44Z",
+      "isFork": false,
+      "isArchived": false,
+      "url": "https://github.com/rodtskjeg/my_crypto_app"
+    },
+    {
+      "name": "soundbox-app",
+      "description": "A tutorial app for creating collection of sounds",
+      "language": "Dart",
+      "pushedAt": "2025-06-14T23:00:23Z",
+      "isFork": false,
+      "isArchived": false,
+      "url": "https://github.com/rodtskjeg/soundbox-app"
+    },
+    {
+      "name": "test-soc-net",
+      "description": "A test social network to learn how firebase and bloc work together.",
+      "language": "Dart",
+      "pushedAt": "2025-10-13T16:03:02Z",
+      "isFork": false,
+      "isArchived": false,
+      "url": "https://github.com/rodtskjeg/test-soc-net"
+    },
+    {
+      "name": "to-do-app-flutter",
+      "description": "",
+      "language": "C++",
+      "pushedAt": "2025-08-16T15:44:27Z",
+      "isFork": false,
+      "isArchived": false,
+      "url": "https://github.com/rodtskjeg/to-do-app-flutter"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 ![Nikita Hazukin - Flutter and Dart developer](header.svg)
 
-![4 projects, 3 languages, BLoC, based in Hannover](assets/stats.svg)
+![Profile stats](assets/stats.svg)
 
 ![STACK](assets/sec-inv.svg)
 
@@ -10,10 +10,12 @@
 
 ![PROJECTS](assets/sec-data.svg)
 
-<a href="https://github.com/rodtskjeg/test-soc-net"><img src="assets/quest-test-soc-net.svg" width="49%" alt="test-soc-net: a test social network for learning how Firebase and BLoC work together"/></a>
-<a href="https://github.com/rodtskjeg/my_crypto_app"><img src="assets/quest-my_crypto_app.svg" width="49%" alt="my_crypto_app: Flutter app showing real-time crypto prices from public APIs"/></a>
-<a href="https://github.com/rodtskjeg/soundbox-app"><img src="assets/quest-soundbox-app.svg" width="49%" alt="soundbox-app: tutorial app for building a collection of sounds"/></a>
-<a href="https://github.com/rodtskjeg/to-do-app-flutter"><img src="assets/quest-to-do-app-flutter.svg" width="49%" alt="to-do-app-flutter: to-do app built with Flutter"/></a>
+<!-- PROJECTS:START -->
+<a href="https://github.com/rodtskjeg/test-soc-net"><img src="assets/projects/test-soc-net.svg" width="49%" alt="test-soc-net: A test social network to learn how firebase and bloc work together."/></a>
+<a href="https://github.com/rodtskjeg/to-do-app-flutter"><img src="assets/projects/to-do-app-flutter.svg" width="49%" alt="to-do-app-flutter: A simple to-do app built with Flutter."/></a>
+<a href="https://github.com/rodtskjeg/my_crypto_app"><img src="assets/projects/my_crypto_app.svg" width="49%" alt="my_crypto_app: Lightweight Flutter app that shows real-time crypto prices from public APIs."/></a>
+<a href="https://github.com/rodtskjeg/soundbox-app"><img src="assets/projects/soundbox-app.svg" width="49%" alt="soundbox-app: A tutorial app for creating collection of sounds"/></a>
+<!-- PROJECTS:END -->
 
 ![LANGUAGES](assets/sec-map.svg)
 
