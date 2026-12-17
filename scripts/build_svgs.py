@@ -5,12 +5,16 @@ All colours live in PALETTE, so the whole profile can be re-tinted here.
 Run from the repo root:  python3 scripts/build_svgs.py
 """
 import hashlib
+import html
+import json
+import re
 import struct
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
+DATA = ROOT / "data"
 
 PALETTE = {
     "card": "#f4f8f4",
@@ -216,29 +220,28 @@ def identicon(name, x, y, size, tint, radius=12, grid=8):
 
 
 # ---------------------------------------------------------------- pieces
-def header():
+def header(profile):
     p = PALETTE
     w, h = 900, 250
     label_svg, _ = pixel_text("> ABOUT", 44, 40, 3, p["accent"])
-    meta = "Hannover  ·  Eventings  ·  Flutter  ·  Dart  ·  Firebase"
+    meta = "  ·  ".join(profile["meta"])
     body = [
         card(w, h),
         label_svg,
         f'<text x="44" y="112" font-family="{SANS}" font-size="38" font-weight="800" '
-        f'fill="{p["ink"]}" letter-spacing="-0.5">Nikita Hazukin</text>',
+        f'fill="{p["ink"]}" letter-spacing="-0.5">{escape(profile["name"])}</text>',
         f'<text x="44" y="150" font-family="{SANS}" font-size="18" fill="{p["ink"]}">'
-        "Flutter &amp; Dart developer. Building with Firebase + BLoC.</text>",
+        f'{escape(profile["headline"])}</text>',
         f'<text x="44" y="204" font-family="{MONO}" font-size="14" fill="{p["muted"]}">'
         f"{escape(meta)}</text>",
         avatar(700, 45, 160),
     ]
-    return svg(w, h, "Nikita Hazukin, Flutter and Dart developer", "\n".join(body))
+    return svg(w, h, f'{profile["name"]}, {profile["headline"]}', "\n".join(body))
 
 
-def stats():
+def stats_card(tiles):
     p = PALETTE
     w, h = 900, 104
-    tiles = [("4", "PROJECTS"), ("3", "LANGUAGES"), ("BLOC", "STATE MGMT"), ("HAN", "BASE")]
     body = [card(w, h)]
     col = (w - 2) / len(tiles)
     for i, (value, label) in enumerate(tiles):
@@ -246,7 +249,7 @@ def stats():
         v, _ = pixel_text(value, x, 20, 5, p["ink"])
         l, _ = pixel_text(label, x, 68, 3, p["muted"])
         body += [v, l]
-    return svg(w, h, "4 projects, 3 languages, BLoC, based in Hannover", "\n".join(body))
+    return svg(w, h, ", ".join(f"{v} {l.lower()}" for v, l in tiles), "\n".join(body))
 
 
 def section(title):
@@ -290,15 +293,15 @@ def project(name, desc, lang, tint, action="> OPEN"):
     return svg(w, h, f"{name}: {desc}", "\n".join(body))
 
 
-def stack_card():
+def stack_card(stack):
     """One full-width card holding all stack chips."""
     p = PALETTE
     w, h = 900, 92
-    widths = [text_width(label, 3) + 64 for label, _ in STACK]
+    widths = [text_width(label, 3) + 64 for label, _ in stack]
     gap = 14
     x = (w - (sum(widths) + gap * (len(widths) - 1))) / 2
     body = [card(w, h)]
-    for (label, tint), cw in zip(STACK, widths):
+    for (label, tint), cw in zip(stack, widths):
         _, light, dark = TINTS[tint]
         x0 = round(x)
         body += [
@@ -311,14 +314,15 @@ def stack_card():
             pixel_text(label, x0 + 46, 36, 3, p["ink"])[0],
         ]
         x += cw + gap
-    return svg(w, h, "Stack: " + ", ".join(l.title() for l, _ in STACK), "\n".join(body))
+    return svg(w, h, "Stack: " + ", ".join(l.title() for l, _ in stack), "\n".join(body))
 
 
-def languages_card():
+def languages_card(languages):
     """Pixel bar of primary languages across public repos."""
     p = PALETTE
     w, h = 900, 150
-    total = sum(n for _, n, _ in LANGUAGES)
+    languages = languages or [("none yet", 1, OTHER_COLOUR)]
+    total = sum(n for _, n, _ in languages)
     cells, cell, gap = 52, 15, 1
     bar_x = (w - cells * (cell + gap)) // 2
     body = [card(w, h), pixel_text("TOP LANGUAGES", 40, 24, 3, p["accent"])[0]]
@@ -327,16 +331,16 @@ def languages_card():
                 f'font-size="13" fill="{p["muted"]}">{escape(note)}</text>')
     # segmented bar
     colours = []
-    for _, n, colour in LANGUAGES:
+    for _, n, colour in languages:
         colours += [colour] * round(cells * n / total)
-    colours = (colours + [LANGUAGES[-1][2]] * cells)[:cells]
+    colours = (colours + [languages[-1][2]] * cells)[:cells]
     rects = "".join(
         f'<rect x="{bar_x + i * (cell + gap)}" y="62" width="{cell}" height="22" fill="{c}"/>'
         for i, c in enumerate(colours))
     body.append(f'<g shape-rendering="crispEdges">{rects}</g>')
     # legend
     x = bar_x
-    for name, n, colour in LANGUAGES:
+    for name, n, colour in languages:
         pct = round(100 * n / total)
         label = f"{name} {pct}%"
         body += [
@@ -345,7 +349,7 @@ def languages_card():
             f'fill="{p["ink"]}">{escape(label)}</text>',
         ]
         x += 20 + len(label) * 9 + 40
-    langs = ", ".join(f"{n} {round(100 * c / total)}%" for n, c, _ in LANGUAGES)
+    langs = ", ".join(f"{n} {round(100 * c / total)}%" for n, c, _ in languages)
     return svg(w, h, f"Top languages: {langs}", "\n".join(body))
 
 
@@ -359,40 +363,99 @@ def end():
     return svg(w, h, "End of transmission", "\n".join([rule, t, cursor]))
 
 
-# ---------------------------------------------------------------- build
-PROJECTS = [
-    ("test-soc-net", "A test social network to learn how Firebase and BLoC work together.", "Dart", "mint"),
-    ("my_crypto_app", "Lightweight Flutter app that shows real-time crypto prices from public APIs.", "Dart", "emerald"),
-    ("soundbox-app", "A tutorial app for building a collection of sounds.", "Dart", "sage"),
-    ("to-do-app-flutter", "A simple to-do app built with Flutter.", "C++", "forest"),
-]
-
-CONTACTS = [
-    ("eventings.de", "Website of Eventings, the company I work for in Hannover.", "WEB", "emerald"),
-    ("@rodtskjeg", "All my repositories, experiments and work in progress.", "GitHub", "mint"),
-]
-
-STACK = [("DART", "emerald"), ("FLUTTER", "mint"), ("FIREBASE", "sage"), ("GIT", "forest"), ("GITHUB", "mint")]
-
-# Primary language of each public repo (gh repo list --visibility public). Update by hand.
-LANGUAGES = [("Dart", 3, "#2f9e55"), ("Python", 1, "#9bc98a"), ("C++", 1, "#1b4a2d")]
-
+# ---------------------------------------------------------------- data
+START, END = "<!-- PROJECTS:START -->", "<!-- PROJECTS:END -->"
 SECTIONS = {"sec-inv": "STACK", "sec-data": "PROJECTS", "sec-map": "LANGUAGES", "sec-radio": "CONTACT"}
+TINT_ORDER = ["mint", "emerald", "sage", "forest"]
+LANG_COLOURS = ["#2f9e55", "#9bc98a", "#1b4a2d", "#5cc47f"]
+OTHER_COLOUR = "#c9d8cd"
+MAX_PROJECTS, MAX_LANGS = 4, 4
 
 
+def select_projects(repos, limit=MAX_PROJECTS):
+    """Newest pushed public repos, without forks and archived ones."""
+    repos = [r for r in repos if not r.get("isFork") and not r.get("isArchived")]
+    repos.sort(key=lambda r: r["name"])
+    repos.sort(key=lambda r: r["pushedAt"], reverse=True)  # stable: ties stay by name
+    return repos[:limit]
+
+
+def language_counts(repos, keep=MAX_LANGS):
+    counts = {}
+    for r in repos:
+        if r.get("language"):
+            counts[r["language"]] = counts.get(r["language"], 0) + 1
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    if len(ranked) > keep:
+        ranked = ranked[:keep] + [("Other", sum(n for _, n in ranked[keep:]))]
+    return ranked
+
+
+def clean_description(text, override=None):
+    if override:
+        return override
+    text = re.sub(r"[\U00010000-\U0010ffff\u2600-\u27bf]", "", text or "")  # emoji
+    return " ".join(text.split()) or "No description yet."
+
+
+def build_view(stats, profile):
+    repos = [r for r in stats["repos"] if not r.get("isFork") and not r.get("isArchived")]
+    languages = language_counts(repos)
+    projects = [
+        {"name": r["name"], "url": r["url"], "lang": r.get("language") or "-",
+         "tint": TINT_ORDER[i % len(TINT_ORDER)],
+         "desc": clean_description(r.get("description"), profile.get("descriptions", {}).get(r["name"]))}
+        for i, r in enumerate(select_projects(repos))
+    ]
+    tiles = [(str(len(repos)), "PROJECTS"), (str(len({r["language"] for r in repos if r.get("language")})), "LANGUAGES")]
+    tiles += [tuple(t) for t in profile["tiles"]]
+    colours = [OTHER_COLOUR if name == "Other" else LANG_COLOURS[i] for i, (name, _) in enumerate(languages)]
+    return {"projects": projects, "tiles": tiles,
+            "languages": [(n, c, col) for (n, c), col in zip(languages, colours)]}
+
+
+def replace_block(text, new, start=START, end=END):
+    i, j = text.find(start), text.find(end)
+    if i == -1 or j == -1 or j < i:
+        raise ValueError(f"README needs the markers {start} and {end}")
+    return text[: i + len(start)] + "\n" + new + "\n" + text[j:]
+
+
+def projects_markdown(projects):
+    return "\n".join(
+        f'<a href="{p["url"]}"><img src="assets/projects/{p["name"]}.svg" width="49%" '
+        f'alt="{html.escape(p["name"] + ": " + p["desc"], quote=True)}"/></a>'
+        for p in projects
+    )
+
+
+# ---------------------------------------------------------------- build
 def main():
-    (ROOT / "header.svg").write_text(header())
-    (ASSETS / "stats.svg").write_text(stats())
+    profile = json.loads((DATA / "profile.json").read_text())
+    stats = json.loads((DATA / "stats.json").read_text())
+    view = build_view(stats, profile)
+
+    (ROOT / "header.svg").write_text(header(profile))
+    (ASSETS / "stats.svg").write_text(stats_card(view["tiles"]))
     for fname, title in SECTIONS.items():
         (ASSETS / f"{fname}.svg").write_text(section(title))
-    for name, desc, lang, tint in PROJECTS:
-        (ASSETS / f"quest-{name}.svg").write_text(project(name, desc, lang, tint))
-    for fname, (title, desc, tag, tint) in zip(("contact-web", "contact-github"), CONTACTS):
-        (ASSETS / f"{fname}.svg").write_text(project(title, desc, tag, tint, action="> VISIT"))
-    (ASSETS / "stack.svg").write_text(stack_card())
-    (ASSETS / "languages.svg").write_text(languages_card())
+
+    out = ASSETS / "projects"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.svg"):
+        old.unlink()
+    for p in view["projects"]:
+        (out / f"{p['name']}.svg").write_text(project(p["name"], p["desc"], p["lang"], p["tint"]))
+
+    for fname, c in zip(("contact-web", "contact-github"), profile["contacts"]):
+        (ASSETS / f"{fname}.svg").write_text(project(c["title"], c["desc"], c["tag"], c["tint"], action="> VISIT"))
+    (ASSETS / "stack.svg").write_text(stack_card(profile["stack"]))
+    (ASSETS / "languages.svg").write_text(languages_card(view["languages"]))
     (ASSETS / "end.svg").write_text(end())
-    print("built", len(SECTIONS) + len(PROJECTS) + len(CONTACTS) + 5, "SVGs")
+
+    readme = ROOT / "README.md"
+    readme.write_text(replace_block(readme.read_text(), projects_markdown(view["projects"])))
+    print("built profile:", len(view["projects"]), "projects,", len(view["languages"]), "languages")
 
 
 if __name__ == "__main__":
