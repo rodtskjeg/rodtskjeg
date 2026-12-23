@@ -2,6 +2,24 @@
   "owner": "rodtskjeg",
   "repos": [
     {
+      "name": "RodToDo",
+      "description": "RodToDo: a small offline to-do app for iPhone and Android. Flutter, matte-glass design, light and dark, EN/DE/RU.",
+      "language": "Dart",
+      "pushedAt": "2026-12-23T11:46:10Z",
+      "isFork": false,
+      "isArchived": false,
+      "url": "https://github.com/rodtskjeg/RodToDo"
+    },
+    {
+      "name": "agent-kickoff",
+      "description": "Your coding agent asks the right questions before it works: task intake, project onboarding, coding briefs and a token-saving tool advisor for Claude Code and OpenAI Codex.",
+      "language": "Shell",
+      "pushedAt": "2026-12-23T01:58:12Z",
+      "isFork": false,
+      "isArchived": false,
+      "url": "https://github.com/rodtskjeg/agent-kickoff"
+    },
+    {
       "name": "my_crypto_app",
       "description": "🪙 Simple Crypto Tracker A lightweight Flutter app that displays real-time cryptocurrency prices using public APIs.  🚀 Features View live prices for popular cryptocurrencies (e.g. Bitcoin, Ethereum)  Simple and clean UI  Powered by public crypto price APIs (like CoinGecko or CoinMarketCap)  Built with Flutter – works on Android & iOS",
       "language": "Dart",
@@ -18,24 +36,6 @@
       "isFork": false,
       "isArchived": false,
       "url": "https://github.com/rodtskjeg/soundbox-app"
-    },
-    {
-      "name": "test-soc-net",
-      "description": "A test social network to learn how firebase and bloc work together.",
-      "language": "Dart",
-      "pushedAt": "2025-10-13T16:03:02Z",
-      "isFork": false,
-      "isArchived": false,
-      "url": "https://github.com/rodtskjeg/test-soc-net"
-    },
-    {
-      "name": "to-do-app-flutter",
-      "description": "",
-      "language": "C++",
-      "pushedAt": "2025-08-16T15:44:27Z",
-      "isFork": false,
-      "isArchived": false,
-      "url": "https://github.com/rodtskjeg/to-do-app-flutter"
     }
   ]
 }
