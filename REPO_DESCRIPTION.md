@@ -2,7 +2,7 @@
 
 ## About
 
-Light green pixel-style profile: Flutter & Dart developer from Hannover.
+Orange pixel-style profile: web & app developer from Hannover.
 
 ## Topics
 
@@ -14,7 +14,7 @@ The repo `rodtskjeg/rodtskjeg` already exists and is public, which is what makes
 
 ```sh
 gh repo edit rodtskjeg/rodtskjeg \
-  --description "Light green pixel-style profile: Flutter & Dart developer from Hannover." \
+  --description "Orange pixel-style profile: web & app developer from Hannover." \
   --add-topic profile-readme --add-topic github-profile --add-topic readme \
   --add-topic pixel-art \
   --add-topic flutter --add-topic dart

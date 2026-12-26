@@ -1,15 +1,19 @@
 {
   "name": "Nikita Hazukin",
-  "headline": "Flutter & Dart developer. Building with Firebase + BLoC.",
-  "meta": ["Hannover", "Eventings", "Flutter", "Dart", "Firebase"],
-  "tiles": [["BLOC", "STATE MGMT"], ["HAN", "BASE"]],
-  "stack": [["DART", "emerald"], ["FLUTTER", "mint"], ["FIREBASE", "sage"], ["GIT", "forest"], ["GITHUB", "mint"]],
+  "headline": "Web & app developer with an eye for UI/UX. Data science & AI engineering.",
+  "meta": ["Hannover", "SecuryGo", "Eventings"],
+  "tiles": [["BSC", "COMP SCI"], ["HAN", "BASE"]],
+  "stack": [
+    ["Flutter", "tangerine"], ["Dart", "amber"], ["Firebase", "apricot"], ["Python", "rust"],
+    ["TypeScript", "amber"], ["React", "tangerine"], ["Next.js", "rust"], ["Node.js", "apricot"]
+  ],
   "contacts": [
-    {"title": "eventings.de", "desc": "Website of Eventings, the company I work for in Hannover.", "tag": "WEB", "tint": "emerald"},
-    {"title": "@rodtskjeg", "desc": "All my repositories, experiments and work in progress.", "tag": "GitHub", "tint": "mint"}
+    {"title": "eventings.de", "desc": "Website of Eventings, the company I work for in Hannover.", "tag": "WEB", "tint": "amber", "icon": "globe"},
+    {"title": "nikitahazukin.vercel.app", "desc": "My portfolio: websites and systems, from UX/UI design to backend.", "tag": "Portfolio", "tint": "tangerine", "icon": "window"}
   ],
   "descriptions": {
-    "my_crypto_app": "Lightweight Flutter app that shows real-time crypto prices from public APIs.",
-    "to-do-app-flutter": "A simple to-do app built with Flutter."
+    "RodToDo": "Free offline to-do app for iPhone and Android, and a Flutter template.",
+    "agent-kickoff": "Makes Claude Code and Codex ask the right questions before they work.",
+    "my_crypto_app": "Lightweight Flutter app that shows real-time crypto prices from public APIs."
   }
 }

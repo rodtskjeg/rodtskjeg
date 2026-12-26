@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the profile's SVGs in a light, slightly pixelated green style.
+"""Build the profile's SVGs in a light, slightly pixelated orange style.
 
 All colours live in PALETTE, so the whole profile can be re-tinted here.
 Run from the repo root:  python3 scripts/build_svgs.py
@@ -8,7 +8,6 @@ import hashlib
 import html
 import json
 import re
-import struct
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -17,23 +16,21 @@ ASSETS = ROOT / "assets"
 DATA = ROOT / "data"
 
 PALETTE = {
-    "card": "#f4f8f4",
-    "border": "#d6e4d8",
-    "ink": "#1c2b20",
-    "muted": "#5b7062",
-    "accent": "#1f7a3a",
-    "rule": "#a9c9b1",
-    "heading": "#3fa863",  # readable on GitHub light and dark
-    # light -> dark, used for the green-tinted avatar
-    "avatar": ["#0f2a18", "#1f4d2c", "#2f7a45", "#5fae74", "#a6d8b0", "#e3f4e6"],
+    "card": "#fdf7f1",
+    "border": "#f0dcc8",
+    "ink": "#2b1d12",
+    "muted": "#75604f",
+    "accent": "#b8500f",
+    "rule": "#e8bf9b",
+    "heading": "#d9691e",  # readable on GitHub light and dark
 }
 
 # Identicon tints per project: (tile background, light pixel, dark pixel)
 TINTS = {
-    "mint": ("#dff3e4", "#5cc47f", "#1f7a3a"),
-    "emerald": ("#d9f2ea", "#2fbf90", "#0b6b50"),
-    "sage": ("#e9f0e4", "#9bb88a", "#4d6b40"),
-    "forest": ("#e2ece5", "#4f9468", "#1b4a2d"),
+    "tangerine": ("#ffe8d3", "#f59044", "#b8500f"),
+    "amber": ("#fff0cf", "#f2ac2e", "#a8640a"),
+    "apricot": ("#fbebdd", "#e3a878", "#94562a"),
+    "rust": ("#f7e2d6", "#d0693a", "#702c10"),
 }
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
@@ -152,53 +149,6 @@ def wrap(text, limit):
     return lines
 
 
-# ---------------------------------------------------------------- avatar
-def load_bmp(path):
-    data = path.read_bytes()
-    offset = struct.unpack("<I", data[10:14])[0]
-    w, h = struct.unpack("<ii", data[18:26])
-    bpp = struct.unpack("<H", data[28:30])[0]
-    assert bpp == 24, "expected a 24-bit BMP"
-    row_size = (w * 3 + 3) // 4 * 4
-    top_down = h < 0
-    h = abs(h)
-    pixels = []
-    for row in range(h):
-        src = row if top_down else h - 1 - row
-        base = offset + src * row_size
-        line = []
-        for col in range(w):
-            b, g, r = data[base + col * 3: base + col * 3 + 3]
-            line.append((r, g, b))
-        pixels.append(line)
-    return pixels
-
-
-def avatar(x, y, size):
-    """Green-tinted pixel avatar, framed like a sprite."""
-    p = PALETTE
-    src = ASSETS / "avatar-32.bmp"
-    out = []
-    frame = 4
-    out.append(f'<rect x="{x - frame - 2}" y="{y - frame - 2}" width="{size + 2 * frame + 4}" '
-               f'height="{size + 2 * frame + 4}" fill="{p["accent"]}"/>')
-    out.append(f'<rect x="{x - frame}" y="{y - frame}" width="{size + 2 * frame}" '
-               f'height="{size + 2 * frame}" fill="{p["card"]}"/>')
-    if not src.exists():
-        return "".join(out) + identicon("rodtskjeg", x, y, size, "mint", radius=0)
-    px = load_bmp(src)
-    n = len(px)
-    cell = size / n
-    shades = p["avatar"]
-    for r, row in enumerate(px):
-        for c, (R, G, B) in enumerate(row):
-            lum = (0.299 * R + 0.587 * G + 0.114 * B) / 255
-            colour = shades[min(len(shades) - 1, int(lum * len(shades)))]
-            out.append(f'<rect x="{x + c * cell:.2f}" y="{y + r * cell:.2f}" '
-                       f'width="{cell + 0.3:.2f}" height="{cell + 0.3:.2f}" fill="{colour}"/>')
-    return f'<g shape-rendering="crispEdges">{"".join(out)}</g>'
-
-
 # ---------------------------------------------------------------- identicon
 def identicon(name, x, y, size, tint, radius=12, grid=8):
     bg, light, dark = TINTS[tint]
@@ -219,10 +169,30 @@ def identicon(name, x, y, size, tint, radius=12, grid=8):
     return f'<g shape-rendering="crispEdges">{"".join(out)}</g>'
 
 
+# Hand-drawn 8x8 icons for the contact cards: "#" dark pixel, "+" light pixel
+ICONS = {
+    "globe": ["..####..", ".#+##+#.", "#++##++#", "########", "########", "#++##++#", ".#+##+#.", "..####.."],
+    "window": ["########", "#+#+####", "########", "#++++++#", "#+##+++#", "#++++++#", "#+####+#", "########"],
+}
+
+
+def pixel_icon(name, x, y, size, tint, radius=12):
+    bg, light, dark = TINTS[tint]
+    pad = size * 0.18
+    cell = (size - 2 * pad) / 8
+    out = [f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="{radius}" fill="{bg}"/>']
+    for r, row in enumerate(ICONS[name]):
+        for c, ch in enumerate(row):
+            if ch != ".":
+                out.append(f'<rect x="{x + pad + c * cell:.1f}" y="{y + pad + r * cell:.1f}" '
+                           f'width="{cell:.1f}" height="{cell:.1f}" fill="{dark if ch == "#" else light}"/>')
+    return f'<g shape-rendering="crispEdges">{"".join(out)}</g>'
+
+
 # ---------------------------------------------------------------- pieces
 def header(profile):
     p = PALETTE
-    w, h = 900, 250
+    w, h = 900, 236
     label_svg, _ = pixel_text("> ABOUT", 44, 40, 3, p["accent"])
     meta = "  ·  ".join(profile["meta"])
     body = [
@@ -234,7 +204,6 @@ def header(profile):
         f'{escape(profile["headline"])}</text>',
         f'<text x="44" y="204" font-family="{MONO}" font-size="14" fill="{p["muted"]}">'
         f"{escape(meta)}</text>",
-        avatar(700, 45, 160),
     ]
     return svg(w, h, f'{profile["name"]}, {profile["headline"]}', "\n".join(body))
 
@@ -265,7 +234,7 @@ def section(title):
     return svg(w, h, title, "\n".join(body))
 
 
-def project(name, desc, lang, tint, action="> OPEN"):
+def project(name, desc, lang, tint, action="> OPEN", icon=None):
     p = PALETTE
     w, h = 440, 168
     lines = wrap(desc, 34)[:3]
@@ -273,7 +242,7 @@ def project(name, desc, lang, tint, action="> OPEN"):
         lines[-1] = lines[-1].rstrip(".,") + "…"
     body = [
         card(w, h),
-        identicon(name, 20, 34, 100, tint),
+        pixel_icon(icon, 20, 34, 100, tint) if icon else identicon(name, 20, 34, 100, tint),
         f'<text x="140" y="50" font-family="{MONO}" font-size="17" font-weight="700" '
         f'fill="{p["ink"]}">{escape(name)}</text>',
     ]
@@ -293,28 +262,50 @@ def project(name, desc, lang, tint, action="> OPEN"):
     return svg(w, h, f"{name}: {desc}", "\n".join(body))
 
 
+CHIP_GAP = 14
+
+
+def chip_width(label):
+    return text_width(label, 3) + 64
+
+
+def row_width(row):
+    return sum(chip_width(label) for label, _ in row) + CHIP_GAP * (len(row) - 1)
+
+
+def stack_rows(stack, limit=860):
+    """Split the chips into rows that fit inside the card."""
+    rows = [[]]
+    for chip in stack:
+        if rows[-1] and row_width(rows[-1] + [chip]) > limit:
+            rows.append([])
+        rows[-1].append(chip)
+    return rows
+
+
 def stack_card(stack):
     """One full-width card holding all stack chips."""
     p = PALETTE
-    w, h = 900, 92
-    widths = [text_width(label, 3) + 64 for label, _ in stack]
-    gap = 14
-    x = (w - (sum(widths) + gap * (len(widths) - 1))) / 2
+    rows = stack_rows(stack)
+    w, h = 900, 30 + 62 * len(rows)
     body = [card(w, h)]
-    for (label, tint), cw in zip(stack, widths):
-        _, light, dark = TINTS[tint]
-        x0 = round(x)
-        body += [
-            f'<rect x="{x0}" y="22" width="{cw}" height="48" rx="10" fill="#ffffff" '
-            f'stroke="{p["border"]}" stroke-width="1.5"/>',
-            f'<g shape-rendering="crispEdges"><rect x="{x0 + 16}" y="38" width="8" height="8" fill="{dark}"/>'
-            f'<rect x="{x0 + 24}" y="38" width="8" height="8" fill="{light}"/>'
-            f'<rect x="{x0 + 16}" y="46" width="8" height="8" fill="{light}"/>'
-            f'<rect x="{x0 + 24}" y="46" width="8" height="8" fill="{dark}"/></g>',
-            pixel_text(label, x0 + 46, 36, 3, p["ink"])[0],
-        ]
-        x += cw + gap
-    return svg(w, h, "Stack: " + ", ".join(l.title() for l, _ in stack), "\n".join(body))
+    for r, row in enumerate(rows):
+        x = round((w - row_width(row)) / 2)
+        y = 22 + 62 * r
+        for label, tint in row:
+            _, light, dark = TINTS[tint]
+            cw = chip_width(label)
+            body += [
+                f'<rect x="{x}" y="{y}" width="{cw}" height="48" rx="10" fill="#ffffff" '
+                f'stroke="{p["border"]}" stroke-width="1.5"/>',
+                f'<g shape-rendering="crispEdges"><rect x="{x + 16}" y="{y + 16}" width="8" height="8" fill="{dark}"/>'
+                f'<rect x="{x + 24}" y="{y + 16}" width="8" height="8" fill="{light}"/>'
+                f'<rect x="{x + 16}" y="{y + 24}" width="8" height="8" fill="{light}"/>'
+                f'<rect x="{x + 24}" y="{y + 24}" width="8" height="8" fill="{dark}"/></g>',
+                pixel_text(label, x + 46, y + 14, 3, p["ink"])[0],
+            ]
+            x += cw + CHIP_GAP
+    return svg(w, h, "Stack: " + ", ".join(label for label, _ in stack), "\n".join(body))
 
 
 def languages_card(languages):
@@ -366,9 +357,9 @@ def end():
 # ---------------------------------------------------------------- data
 START, END = "<!-- PROJECTS:START -->", "<!-- PROJECTS:END -->"
 SECTIONS = {"sec-inv": "STACK", "sec-data": "PROJECTS", "sec-map": "LANGUAGES", "sec-radio": "CONTACT"}
-TINT_ORDER = ["mint", "emerald", "sage", "forest"]
-LANG_COLOURS = ["#2f9e55", "#9bc98a", "#1b4a2d", "#5cc47f"]
-OTHER_COLOUR = "#c9d8cd"
+TINT_ORDER = ["tangerine", "amber", "apricot", "rust"]
+LANG_COLOURS = ["#e8731f", "#f5b971", "#8a3c10", "#f2ac2e"]
+OTHER_COLOUR = "#e6d5c6"
 MAX_PROJECTS, MAX_LANGS = 4, 4
 
 
@@ -447,8 +438,9 @@ def main():
     for p in view["projects"]:
         (out / f"{p['name']}.svg").write_text(project(p["name"], p["desc"], p["lang"], p["tint"]))
 
-    for fname, c in zip(("contact-web", "contact-github"), profile["contacts"]):
-        (ASSETS / f"{fname}.svg").write_text(project(c["title"], c["desc"], c["tag"], c["tint"], action="> VISIT"))
+    for fname, c in zip(("contact-web", "contact-portfolio"), profile["contacts"]):
+        (ASSETS / f"{fname}.svg").write_text(
+            project(c["title"], c["desc"], c["tag"], c["tint"], action="> VISIT", icon=c["icon"]))
     (ASSETS / "stack.svg").write_text(stack_card(profile["stack"]))
     (ASSETS / "languages.svg").write_text(languages_card(view["languages"]))
     (ASSETS / "end.svg").write_text(end())
