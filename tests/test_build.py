@@ -1,3 +1,6 @@
+import colorsys
+import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -67,6 +70,44 @@ class ReadmeBlock(unittest.TestCase):
     def test_missing_markers_raise(self):
         with self.assertRaises(ValueError):
             b.replace_block("no markers", "new")
+
+
+class RealProfile(unittest.TestCase):
+    """Checks on the real data/profile.json, so a bad edit fails before it is published."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.profile = json.loads((b.DATA / "profile.json").read_text())
+        cls.view = b.build_view(json.loads((b.DATA / "stats.json").read_text()), cls.profile)
+
+    def test_no_green_left(self):
+        images = [b.header(self.profile), b.stats_card(self.view["tiles"]), b.section("STACK"),
+                  b.stack_card(self.profile["stack"]), b.languages_card(self.view["languages"]), b.end()]
+        images += [b.project("x", "text", "Dart", tint) for tint in b.TINTS]
+        colours = set(re.findall(r"#[0-9a-f]{6}", "".join(images))) | set(b.LANG_COLOURS) | {b.OTHER_COLOUR}
+        for colour in colours:
+            r, g, bl = (int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+            hue, saturation, _ = colorsys.rgb_to_hsv(r, g, bl)
+            if saturation:
+                self.assertTrue(10 <= hue * 360 <= 45, f"{colour} is not orange")
+
+    def test_contact_icons_exist_and_are_8x8(self):
+        for contact in self.profile["contacts"]:
+            icon = b.ICONS[contact["icon"]]
+            self.assertEqual([len(row) for row in icon], [8] * 8)
+
+    def test_stack_chips_stay_inside_the_card(self):
+        for row in b.stack_rows(self.profile["stack"]):
+            self.assertLessEqual(b.row_width(row), 900 - 2 * 20)
+
+    def test_stack_rows_keep_every_chip_in_order(self):
+        rows = b.stack_rows(self.profile["stack"])
+        self.assertEqual([chip for row in rows for chip in row], self.profile["stack"])
+
+    def test_handwritten_descriptions_are_not_cut_off(self):
+        texts = list(self.profile["descriptions"].values()) + [c["desc"] for c in self.profile["contacts"]]
+        for text in texts:
+            self.assertLessEqual(len(b.wrap(text, 34)), 3, text)
 
 
 if __name__ == "__main__":
